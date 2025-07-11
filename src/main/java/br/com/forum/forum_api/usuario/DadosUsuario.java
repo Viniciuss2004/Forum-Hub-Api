@@ -13,7 +13,7 @@ public record DadosUsuario(
         String email,
 
         @NotBlank
-        @Pattern(regexp = "\\d{8}")
+        @Pattern(regexp = ".{8}")
         String senha) {
 
         public DadosUsuario(String nome, String email) {
