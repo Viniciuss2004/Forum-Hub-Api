@@ -4,6 +4,10 @@
 
 API REST de um fórum de dúvidas, com login por token JWT e gerenciamento de tópicos. Projeto desenvolvido no Challenge Back End da Alura.
 
+**[Testar a API online (Swagger)](https://forum-hub-api.onrender.com/swagger-ui/index.html)**
+
+> A hospedagem é gratuita e pausa a API quando não há acessos. A primeira abertura pode levar de 2 a 3 minutos. Para entrar, use os [usuários de demonstração](#como-usar-a-api).
+
 ## Funcionalidades
 
 - Login com e-mail e senha, que devolve um token JWT válido por 4 horas
@@ -32,6 +36,7 @@ API REST de um fórum de dúvidas, com login por token JWT e gerenciamento de t�
 - springdoc-openapi (Swagger UI)
 - JUnit 5, MockMvc e H2 nos testes
 - Docker, Docker Compose e GitHub Actions
+- Deploy na Render, com banco TiDB Cloud (compatível com MySQL)
 - Lombok e Maven
 
 ## Rotas
