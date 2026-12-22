@@ -1,0 +1,24 @@
+# Configuração do deploy na Render
+services:
+  - type: web
+    name: forum-hub-api
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /v3/api-docs
+    envVars:
+      # A Render pede estes valores no painel; eles não ficam no repositório
+      - key: DB_URL_MYSQL
+        sync: false
+      - key: DB_USER_MYSQL
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # A Render gera uma chave aleatória
+      - key: JWT_SECRET
+        generateValue: true
+      # A API fica atrás do proxy da Render, que informa o IP e o protocolo originais
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native
+      - key: SPRING_FLYWAY_LOCATIONS
+        value: classpath:db/migration,classpath:db/demo

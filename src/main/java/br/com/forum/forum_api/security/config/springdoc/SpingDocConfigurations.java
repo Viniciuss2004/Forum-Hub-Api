@@ -4,7 +4,7 @@ import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.License;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,14 +21,13 @@ public class SpingDocConfigurations {
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .bearerFormat("JWT")))
+                // Envia o token informado em "Authorize" nas chamadas feitas pelo Swagger
+                .addSecurityItem(new SecurityRequirement().addList("bearer-key"))
                 .info(new Info()
                         .title("Forum.Hub API")
                         .description("API Rest da aplicação Forum.Hub, contendo a funcionalidade de CRUD de tópico")
                         .contact(new Contact()
-                                .name("Time Backend")
-                                .email("backend@alura.com"))
-                        .license(new License()
-                                .name("Apache 2.0")
-                                .url("http://forum.hub/api/licenca")));
+                                .name("Vinicius de Andrade Custódio")
+                                .url("https://github.com/Viniciuss2004")));
     }
 }
