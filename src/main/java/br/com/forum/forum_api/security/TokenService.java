@@ -3,49 +3,42 @@ package br.com.forum.forum_api.security;
 import br.com.forum.forum_api.usuario.Usuario;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.auth0.jwt.exceptions.JWTCreationException;
-import com.auth0.jwt.exceptions.JWTVerificationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 
 @Service
 public class TokenService {
 
-    @Value("${api.security.token.secret}")
-    private String secret;
+    private static final String EMISSOR = "API forum.hub";
+    private static final Duration VALIDADE = Duration.ofHours(4);
+    private static final int TAMANHO_MINIMO_CHAVE = 32;
+
+    private final Algorithm algoritmo;
+
+    public TokenService(@Value("${api.security.token.secret}") String secret) {
+        if (secret.length() < TAMANHO_MINIMO_CHAVE) {
+            throw new IllegalStateException("JWT_SECRET deve ter pelo menos " + TAMANHO_MINIMO_CHAVE + " caracteres!");
+        }
+        this.algoritmo = Algorithm.HMAC256(secret);
+    }
 
     public String gerarToken(Usuario usuario) {
-        try {
-            var algoritmo = Algorithm.HMAC256(secret);
-            return JWT.create()
-                    .withIssuer("API forum.hub")
-                    .withSubject(usuario.getEmail())
-                    .withExpiresAt(dataExpiracao())
-                    .sign(algoritmo);
-        } catch (JWTCreationException exception) {
-            throw new RuntimeException("erro ao gerar token JWT: " + exception);
-        }
+        return JWT.create()
+                .withIssuer(EMISSOR)
+                .withSubject(usuario.getEmail())
+                .withExpiresAt(Instant.now().plus(VALIDADE))
+                .sign(algoritmo);
     }
 
+    // Lança JWTVerificationException se o token for inválido ou estiver expirado
     public String getSubject(String tokenJWT) {
-        try {
-            var algoritmo = Algorithm.HMAC256(secret);
-            return JWT.require(algoritmo)
-                    .withIssuer("API forum.hub")
-                    .build()
-                    .verify(tokenJWT)
-                    .getSubject();
-        } catch (JWTVerificationException exception) {
-            throw new RuntimeException("Token JWT inválido ou expirado!");
-        }
+        return JWT.require(algoritmo)
+                .withIssuer(EMISSOR)
+                .build()
+                .verify(tokenJWT)
+                .getSubject();
     }
-
-    private Instant dataExpiracao() {
-        return LocalDateTime.now().plusHours(4).toInstant(ZoneOffset.of("-03:00"));
-    }
-
 }

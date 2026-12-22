@@ -11,7 +11,7 @@ public record DadosDetalhamentoTopico(Long id, String titulo, LocalDateTime data
 
     public DadosDetalhamentoTopico(Topico topico) {
         this(topico.getId(), topico.getTitulo(), topico.getDataCriacao(), topico.getStatus(), topico.getMensagem(),
-                new DadosUsuario(topico.getAutor().getNome(), topico.getAutor().getEmail()),
+                new DadosUsuario(topico.getAutor().getNome()),
                 new DadosCurso(topico.getCurso().getNome(), topico.getCurso().getCategoria()));
     }
 }
