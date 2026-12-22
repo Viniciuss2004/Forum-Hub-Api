@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Testes automatizados
+        run: ./mvnw -B test
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      # Valores usados só durante a execução do CI
+      DB_PASSWORD: senha-do-ci
+      JWT_SECRET: chave-usada-somente-durante-a-execucao-do-ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir a API e o MySQL com Docker Compose
+        run: docker compose up --build --detach
+      - name: Testar a API com MySQL
+        run: bash .github/teste-api.sh http://localhost:8080
+      - name: Subir a API com TiDB, o banco usado no deploy
+        run: |
+          docker run -d --name tidb -p 4000:4000 pingcap/tidb:v8.5.8
+          timeout 60 bash -c 'until (echo > /dev/tcp/127.0.0.1/4000) 2>/dev/null; do sleep 1; done'
+          sleep 5
+          docker run -d --name api-tidb --network host \
+            -e PORT=8081 \
+            -e DB_URL_MYSQL='jdbc:mysql://127.0.0.1:4000/forum_api?createDatabaseIfNotExist=true' \
+            -e DB_USER_MYSQL=root \
+            -e DB_PASSWORD= \
+            -e JWT_SECRET \
+            -e SPRING_FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/demo \
+            "$(docker compose images -q api)"
+      - name: Testar a API com TiDB
+        run: bash .github/teste-api.sh http://localhost:8081
+      - name: Mostrar logs em caso de falha
+        if: failure()
+        run: |
+          docker compose logs --tail 200
+          docker logs --tail 200 api-tidb
