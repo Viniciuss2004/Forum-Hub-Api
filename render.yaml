@@ -17,8 +17,11 @@ services:
       # A Render gera uma chave aleatória
       - key: JWT_SECRET
         generateValue: true
-      # A API fica atrás do proxy da Render, que informa o IP e o protocolo originais
+      # A API fica atrás dos proxies da Render e da Cloudflare, que informam o protocolo original
       - key: SERVER_FORWARD_HEADERS_STRATEGY
         value: native
+      # IP real do visitante, usado no bloqueio de login. A Cloudflare define este cabeçalho
+      - key: SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER
+        value: CF-Connecting-IP
       - key: SPRING_FLYWAY_LOCATIONS
         value: classpath:db/migration,classpath:db/demo
