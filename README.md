@@ -1,5 +1,7 @@
 # 💬 FórumHub API
 
+![CI](https://github.com/Viniciuss2004/Forum-Hub-Api/actions/workflows/ci.yml/badge.svg)
+
 API REST de um fórum de dúvidas, com login por token JWT e gerenciamento de tópicos. Projeto desenvolvido no Challenge Back End da Alura.
 
 ## Funcionalidades
@@ -29,6 +31,7 @@ API REST de um fórum de dúvidas, com login por token JWT e gerenciamento de t�
 - MySQL e Flyway
 - springdoc-openapi (Swagger UI)
 - JUnit 5, MockMvc e H2 nos testes
+- Docker, Docker Compose e GitHub Actions
 - Lombok e Maven
 
 ## Rotas
@@ -42,7 +45,33 @@ API REST de um fórum de dúvidas, com login por token JWT e gerenciamento de t�
 | `PUT` | `/topicos/{id}` | Altera um tópico (só o autor) | Sim |
 | `DELETE` | `/topicos/{id}` | Exclui um tópico (só o autor) | Sim |
 
-## Como executar
+## Como executar com Docker
+
+A forma mais simples: sobe a API e o MySQL juntos, já com dados de demonstração.
+
+1. Clone o repositório:
+
+   ```bash
+   git clone https://github.com/Viniciuss2004/Forum-Hub-Api.git
+   cd Forum-Hub-Api
+   ```
+
+2. Crie um arquivo `.env` na raiz do projeto, com valores seus:
+
+   ```properties
+   DB_PASSWORD=escolha-uma-senha
+   JWT_SECRET=escolha-um-texto-aleatorio-com-32-caracteres-ou-mais
+   ```
+
+3. Suba os containers:
+
+   ```bash
+   docker compose up --build
+   ```
+
+A API fica em `http://localhost:8080`, e a documentação em `http://localhost:8080/swagger-ui/index.html`.
+
+## Como executar sem Docker
 
 **Pré-requisitos:** Java 17 ou superior e MySQL.
 
@@ -78,18 +107,22 @@ Os testes usam um banco em memória, então não precisam de MySQL nem de variá
 ./mvnw test
 ```
 
-Eles cobrem login, validação do token, permissões do autor e proteção dos dados dos usuários.
+Eles cobrem login, validação do token, permissões do autor e proteção dos dados dos usuários. A cada push, o GitHub Actions roda esses testes, monta a imagem Docker e testa a API com MySQL e TiDB.
 
 ## Como usar a API
 
-A API ainda não tem cadastro de usuários e cursos, então insira os primeiros direto no banco. O usuário abaixo é só para testes locais, com a senha `forum123`:
+A API ainda não tem cadastro de usuários e cursos. O Docker Compose já inclui os dados de demonstração. Sem Docker, inclua-os com esta variável de ambiente:
 
-```sql
-INSERT INTO usuario (nome, email, senha)
-VALUES ('Ana', 'ana@forum.dev', '$2a$10$OP0UKGmfNojHUDsT1Nb9vexhfWrSrq8AEKJZ/oNuJ0XjnosovpuKq');
-
-INSERT INTO curso (nome, categoria) VALUES ('Spring Boot', 'TECNOLOGIA');
+```properties
+SPRING_FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/demo
 ```
+
+| Usuário | Senha |
+| --- | --- |
+| `ana@forum.dev` | `forum123` |
+| `bia@forum.dev` | `forum123` |
+
+Com os dois usuários, dá para ver que um não consegue alterar o tópico do outro. No Swagger, faça o login, copie o token e cole em **Authorize**.
 
 Faça o login:
 
